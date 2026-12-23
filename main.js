@@ -22,9 +22,9 @@ const CONTACT = {
   $('[data-contact=buttons]').append(...links.map((l, i) => link(l, i ? 'btn line' : 'btn')));
   $('[data-contact=list]').append(...links.map(l => { const li = document.createElement('li'); li.append(link(l, '')); return li; }));
 
-  /* 3D journey: one entry per .step in the page. sx moves the vehicle left (+) or right (-). */
+  /* 3D journey: one entry per .step in the page. sx moves the vehicle left (+) or right (-); tall overrides the camera on phones. */
   const STEPS = [
-    { v: 'ftl', mode: 'road', speed: 15, cam: [17, 1.5, 9.5], look: [4.5, 2.7, 0], sx: .15, sy: .09 },
+    { v: 'ftl', mode: 'road', speed: 15, cam: [17, 1.5, 9.5], look: [4.5, 2.7, 0], sx: .15, sy: .09, tall: { cam: [17, 2.5, 20], look: [-.2, 2.1, 0], sy: .27 } },
     { v: 'ftl', mode: 'road', speed: 19, cam: [15, 2.6, 26], look: [-.4, 2, 0], sx: -.2 },
     { v: 'ptl', mode: 'road', speed: 16, cam: [8, 2.4, 20], look: [-.2, 2, 0], sx: -.2 },
     { v: 'oem', mode: 'road', speed: 16, cam: [16, 3.8, 28], look: [-.4, 2.3, 0], sx: -.2 },

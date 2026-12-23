@@ -302,6 +302,7 @@ window.startScene = async function (canvas, steps, api) {
   /* ---------- choreography ---------- */
   const V = (...a) => new T.Vector3(...a), pos = V(), tgt = V(), smooth = t => t * t * (3 - 2 * t), clamp = T.MathUtils.clamp;
   const cams = steps.map(s => ({ p: V(...s.cam), t: V(...s.look), sx: s.sx, sy: s.sy ?? 0 }));
+  const tallCams = steps.map((s, i) => s.tall ? { p: V(...s.tall.cam), t: V(...s.tall.look), sy: s.tall.sy } : { ...cams[i], sy: .17 });
   let W = 0, H = 0, tall = false, cur = null, time = 0, last = 0, raf = 0, on = true;
   const size = () => {
     W = canvas.clientWidth; H = canvas.clientHeight; tall = W / H < .85;
@@ -314,7 +315,7 @@ window.startScene = async function (canvas, steps, api) {
     const paused = api.paused(); if (!paused) time += dt;
     const goal = api.progress(); cur = cur === null || paused ? goal : cur + (goal - cur) * (1 - Math.exp(-dt * 9));
     const i = clamp(Math.floor(cur), 0, steps.length - 1), j = Math.min(i + 1, steps.length - 1), k = smooth(clamp((cur - i - .35) / .6, 0, 1));
-    const a = cams[i], b = cams[j];
+    const set = tall ? tallCams : cams, a = set[i], b = set[j];
     pos.lerpVectors(a.p, b.p, k); tgt.lerpVectors(a.t, b.t, k);
     const far = tall ? 1.95 : clamp(1.7 / camera.aspect, 1, 1.5);
     camera.position.copy(pos).sub(tgt).multiplyScalar(far).add(tgt); camera.position.y = Math.max(camera.position.y, .7);
@@ -323,7 +324,7 @@ window.startScene = async function (canvas, steps, api) {
     /* haze starts just in front of the vehicle, however far back a narrow screen pushes the camera */
     const reach = camera.position.distanceTo(tgt); scene.fog.near = Math.max(34, reach * .85); scene.fog.far = scene.fog.near + 116;
     const mix = T.MathUtils.lerp;
-    camera.setViewOffset(W, H, tall ? 0 : mix(a.sx, b.sx, k) * W, tall ? .17 * H : mix(a.sy, b.sy, k) * H, W, H);
+    camera.setViewOffset(W, H, tall ? 0 : mix(a.sx, b.sx, k) * W, mix(a.sy, b.sy, k) * H, W, H);
 
     let near = steps[clamp(Math.round(cur - .15), 0, steps.length - 1)], speed = near.speed;
     for (const v of Object.values(vehicles)) {
