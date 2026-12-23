@@ -2,7 +2,7 @@
 const CONTACT = {
   phone: '+91 63827 66691',
   whatsapp: '916382766691',  // digits only, with country code
-  email: '',
+  email: 'kdayalishwar@gmail.com',
   linkedin: ''   // full link, starting with https://
 };
 
