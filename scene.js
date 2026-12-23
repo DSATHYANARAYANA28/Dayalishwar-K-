@@ -320,6 +320,8 @@ window.startScene = async function (canvas, steps, api) {
     camera.position.copy(pos).sub(tgt).multiplyScalar(far).add(tgt); camera.position.y = Math.max(camera.position.y, .7);
     if (!paused) camera.position.y += Math.sin(time * .7) * .03;
     camera.lookAt(tgt);
+    /* haze starts just in front of the vehicle, however far back a narrow screen pushes the camera */
+    const reach = camera.position.distanceTo(tgt); scene.fog.near = Math.max(34, reach * .85); scene.fog.far = scene.fog.near + 116;
     const mix = T.MathUtils.lerp;
     camera.setViewOffset(W, H, tall ? 0 : mix(a.sx, b.sx, k) * W, tall ? .17 * H : mix(a.sy, b.sy, k) * H, W, H);
 
